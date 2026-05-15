@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保家卫国 · 数学大作战（抢答版）</title>
+    <style>
+        :root {
+            --bg: #5d4037;
+            --red-team: #c62828;
+            --red-light: #ef5350;
+            --blue-team: #1565c0;
+            --blue-light: #42a5f5;
+            --gold: #ffc107;
+            --green: #4caf50;
+            --text: #fff;
+            --panel-bg: rgba(30, 20, 10, 0.92);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --font-main: 'STSong', 'SimSun', 'Songti SC', 'Noto Serif SC', 'KaiTi', 'STKaiti', '楷体', '宋体', serif;
+            --font-title: 'STHeiti', 'SimHei', 'Heiti SC', 'PingFang SC', '微软雅黑', '黑体', sans-serif;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: var(--font-main);
+            background: #2c1810;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #game-container {
+            width: 100%;
+            max-width: 1400px;
+            min-height: 100vh;
+            position: relative;
+            background: linear-gradient(180deg,
+                    #4a90d9 0%, #7ec8f8 8%, #b8dff0 15%,
+                    #87c7a0 18%, #6b9b5a 22%, #5a8040 26%,
+                    #8b7355 30%, #a0896c 35%, #7d6240 40%,
+                    #6b5030 50%, #5a4020 60%, #4a3018 100%);
+            background-size: 100% 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+        }
+        #game-container::before {
+            content: '';
+            position: absolute;
+            top: 2%;
+            left: 5%;
+            width: 18%;
+            height: 8%;
+            background: radial-gradient(ellipse, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: cloudFloat 20s ease-in-out infinite;
+        }
+        #game-container::after {
+            content: '';
+            position: absolute;
+            top: 5%;
+            right: 10%;
+            width: 22%;
+            height: 7%;
+            background: radial-gradient(ellipse, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: cloudFloat 25s ease-in-out infinite reverse;
+        }
+        @keyframes cloudFloat {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            50% {
+                transform: translateX(40px);
+            }
+        }
+        #top-bar {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: linear-gradient(180deg, rgba(180, 30, 20, 0.95) 0%, rgba(140, 20, 10, 0.9) 100%);
+            border-bottom: 4px solid #ffc107;
+            flex-shrink: 0;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        #game-title {
+            font-family: var(--font-title);
+            font-size: clamp(1.3rem, 2.8vw, 2rem);
+            font-weight: 900;
+            color: #ffd54f;
+            text-shadow: 3px 3px 0 #5d0000, 0 0 20px rgba(255, 200, 50, 0.6);
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        #game-title .star-icon {
+            display: inline-block;
+            color: #ffeb3b;
+            font-size: 1.4em;
+            animation: starPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes starPulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.25);
+            }
+        }
+        #top-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .top-btn {
+            padding: 7px 14px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 6px;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0.4);
+            color: #fff;
+            transition: all 0.2s;
+            white-space: nowrap;
+            font-family: var(--font-title);
+            letter-spacing: 0.04em;
+        }
+        .top-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        .top-btn.emergency {
+            background: #ff9800;
+            border-color: #ff9800;
+            color: #000;
+            animation: pulseBtn 2s infinite;
+        }
+        @keyframes pulseBtn {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 152, 0, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 16px rgba(255, 152, 0, 0);
+            }
+        }
+        #timer-display {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #fff;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 6px 16px;
+            border-radius: 20px;
+            min-width: 70px;
+            text-align: center;
+            font-family: var(--font-title);
+            letter-spacing: 0.05em;
+        }
+        #timer-display.urgent {
+            animation: urgentBlink 0.5s ease-in-out infinite;
+            color: #ff5252;
+            background: rgba(255, 0, 0, 0.3);
+        }
+        @keyframes urgentBlink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.4;
+            }
+        }
+        #battlefield {
+            position: relative;
+            z-index: 5;
+            flex: 1;
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            padding: 10px 15px;
+            gap: 10px;
+            min-height: 380px;
+        }
+        .team-zone {
+            flex: 0 0 28%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 12px 8px;
+            border-radius: 12px;
+            position: relative;
+            transition: all 0.4s;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.25);
+        }
+        .team-zone.active-team {
+            z-index: 8;
+            box-shadow: 0 0 30px rgba(255, 255, 200, 0.7), 0 0 60px rgba(255, 200, 50, 0.4);
+            background: rgba(255, 255, 255, 0.1);
+            animation: activeGlow 1.2s ease-in-out infinite;
+        }
+        @keyframes activeGlow {
+            0%,
+            100% {
+                box-shadow: 0 0 30px rgba(255, 255, 200, 0.7), 0 0 60px rgba(255, 200, 50, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 50px rgba(255, 255, 200, 1), 0 0 80px rgba(255, 200, 50, 0.7);
+            }
+        }
+        .team-name-label {
+            font-family: var(--font-title);
+            font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            margin-bottom: 4px;
+            letter-spacing: 0.05em;
+        }
+        .team-score {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #ffeb3b;
+            text-shadow: 2px 2px 0 #000;
+            margin-bottom: 8px;
+            font-family: var(--font-title);
+        }
+        .soldiers-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .soldier {
+            position: relative;
+            width: 44px;
+            height: 70px;
+            transition: all 0.5s;
+            cursor: default;
+            flex-shrink: 0;
+        }
+        .soldier.defeated {
+            opacity: 0.2;
+            filter: grayscale(1);
+            transform: scale(0.7);
+            pointer-events: none;
+        }
+        .soldier-body {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 40px;
+            background: #7d8a8e;
+            border-radius: 6px 6px 2px 2px;
+            border: 2px solid #5a6568;
+        }
+        .soldier-belt {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 34px;
+            height: 6px;
+            background: #4a3020;
+            border-radius: 2px;
+            z-index: 2;
+        }
+        .soldier-head {
+            position: absolute;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28px;
+            height: 26px;
+            background: #f5c9a0;
+            border-radius: 50% 50% 35% 35%;
+            z-index: 3;
+        }
+        .soldier-hat {
+            position: absolute;
+            bottom: 52px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 14px;
+            background: #5a6a70;
+            border-radius: 10px 10px 0 0;
+            z-index: 4;
+            border-bottom: 2px solid #3a4a50;
+        }
+        .soldier-hat-brim {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 38px;
+            height: 8px;
+            background: #4a5a60;
+            border-radius: 40%;
+            z-index: 5;
+        }
+        .soldier-star {
+            position: absolute;
+            bottom: 55px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 10px;
+            background: #e53935;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            z-index: 6;
+        }
+        .soldier-legs {
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            z-index: 1;
+        }
+        .soldier-leg {
+            width: 10px;
+            height: 16px;
+            background: #5a4030;
+            border-radius: 3px;
+        }
+        .soldier-gun {
+            position: absolute;
+            bottom: 12px;
+            right: -8px;
+            width: 18px;
+            height: 4px;
+            background: #3a3028;
+            border-radius: 2px;
+            z-index: 3;
+            transform: rotate(-15deg);
+        }
+        .enemy {
+            position: relative;
+            width: 44px;
+            height: 66px;
+            transition: all 0.5s;
+            cursor: default;
+            flex-shrink: 0;
+        }
+        .enemy.eliminated {
+            opacity: 0;
+            transform: scale(0) rotate(180deg);
+            pointer-events: none;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        .enemy-body {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28px;
+            height: 36px;
+            background: #b8a040;
+            border-radius: 5px 5px 2px 2px;
+            border: 2px solid #8a7030;
+        }
+        .enemy-belt {
+            position: absolute;
+            bottom: 7px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 5px;
+            background: #5a4020;
+            border-radius: 2px;
+            z-index: 2;
+        }
+        .enemy-head {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 26px;
+            height: 24px;
+            background: #f0c090;
+            border-radius: 50% 50% 30% 30%;
+            z-index: 3;
+        }
+        .enemy-helmet {
+            position: absolute;
+            bottom: 46px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 34px;
+            height: 18px;
+            background: #7d8a40;
+            border-radius: 50% 50% 5% 5%;
+            z-index: 4;
+            border: 2px solid #5a6a30;
+        }
+        .enemy-helmet-brim {
+            position: absolute;
+            bottom: 44px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 7px;
+            background: #6a7a30;
+            border-radius: 30%;
+            z-index: 5;
+        }
+        .enemy-legs {
+            position: absolute;
+            bottom: -7px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+            z-index: 1;
+        }
+        .enemy-leg {
+            width: 9px;
+            height: 14px;
+            background: #5a4020;
+            border-radius: 3px;
+        }
+        .enemy-face {
+            position: absolute;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            font-size: 10px;
+            line-height: 1;
+        }
+        #enemy-zone {
+            flex: 0 0 34%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            background: rgba(60, 30, 10, 0.3);
+            border-radius: 16px;
+            border: 3px dashed rgba(255, 200, 100, 0.4);
+        }
+        #enemy-zone-label {
+            font-family: var(--font-title);
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffe0b0;
+            text-shadow: 2px 2px 4px #000;
+            margin-bottom: 6px;
+            letter-spacing: 0.06em;
+        }
+        #enemy-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px;
+        }
+        .enemy-group-label {
+            font-size: 0.75rem;
+            color: #ffcc80;
+            font-weight: bold;
+            text-align: center;
+            margin: 2px 0;
+            letter-spacing: 0.04em;
+        }
+        .enemy-subgroup {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            align-items: center;
+            padding: 3px 6px;
+            border-radius: 8px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+        .enemy-subgroup.red-target {
+            border-color: rgba(255, 80, 80, 0.6);
+            background: rgba(200, 40, 40, 0.15);
+        }
+        .enemy-subgroup.blue-target {
+            border-color: rgba(80, 150, 255, 0.6);
+            background: rgba(20, 80, 200, 0.15);
+        }
+        .bullet {
+            position: absolute;
+            z-index: 20;
+            width: 10px;
+            height: 10px;
+            background: #ffeb3b;
+            border-radius: 50%;
+            pointer-events: none;
+            box-shadow: 0 0 12px #ff9800, 0 0 24px #ff5722;
+            animation: bulletFly 0.6s ease-in forwards;
+        }
+        @keyframes bulletFly {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            70% {
+                transform: translate(var(--dx), var(--dy)) scale(1.3);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--dx), var(--dy)) scale(2.5);
+                opacity: 0;
+            }
+        }
+        .explosion {
+            position: absolute;
+            z-index: 21;
+            width: 50px;
+            height: 50px;
+            pointer-events: none;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff 0%, #ff9800 20%, #ff5722 50%, transparent 70%);
+            animation: explode 0.7s ease-out forwards;
+        }
+        @keyframes explode {
+            0% {
+                transform: scale(0.2);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(2.5);
+                opacity: 0.9;
+            }
+            100% {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        #question-zone {
+            position: relative;
+            z-index: 10;
+            background: var(--panel-bg);
+            padding: 14px 20px;
+            border-top: 4px solid #ffc107;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        #current-turn-indicator {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ffe082;
+            letter-spacing: 0.05em;
+            font-family: var(--font-title);
+            min-height: 1.4em;
+        }
+        /* 抢答按钮区 */
+        #buzzer-area {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 6px 0;
+        }
+        .buzzer-btn {
+            padding: 16px 32px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            border: 4px solid rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            cursor: pointer;
+            letter-spacing: 0.06em;
+            font-family: var(--font-title);
+            transition: all 0.2s;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+            min-width: 160px;
+            animation: buzzerPulse 1.6s ease-in-out infinite;
+        }
+        @keyframes buzzerPulse {
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+            }
+            50% {
+                transform: scale(1.04);
+                box-shadow: 0 10px 30px rgba(255, 200, 50, 0.5);
+            }
+        }
+        .buzzer-btn.red-buzzer {
+            background: linear-gradient(180deg, #f44336, #b71c1c);
+            color: #fff;
+            border-color: #ff8a80;
+        }
+        .buzzer-btn.red-buzzer:hover {
+            background: linear-gradient(180deg, #ff5252, #d32f2f);
+            transform: scale(1.06);
+            box-shadow: 0 12px 32px rgba(244, 67, 54, 0.6);
+            animation: none;
+        }
+        .buzzer-btn.blue-buzzer {
+            background: linear-gradient(180deg, #2196F3, #0d47a1);
+            color: #fff;
+            border-color: #82b1ff;
+        }
+        .buzzer-btn.blue-buzzer:hover {
+            background: linear-gradient(180deg, #42a5f5, #1565c0);
+            transform: scale(1.06);
+            box-shadow: 0 12px 32px rgba(33, 150, 243, 0.6);
+            animation: none;
+        }
+        .buzzer-btn:active {
+            transform: scale(0.93) !important;
+            transition: all 0.06s;
+            animation: none;
+        }
+        .buzzer-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            animation: none;
+            transform: scale(1) !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+        }
+        #question-text {
+            font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+            font-weight: bold;
+            color: #fff;
+            text-align: center;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            letter-spacing: 0.04em;
+            line-height: 1.4;
+        }
+        #options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 600px) {
+            #options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .option-btn {
+            padding: 14px 18px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            transition: all 0.2s;
+            text-align: center;
+            letter-spacing: 0.05em;
+            font-family: var(--font-main);
+            word-break: break-word;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.22);
+            border-color: #ffc107;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.95);
+            transition: all 0.08s;
+        }
+        .option-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        .option-btn.correct-flash {
+            background: #4caf50 !important;
+            border-color: #fff !important;
+            color: #fff !important;
+            animation: flashGreen 0.5s;
+            opacity: 1 !important;
+        }
+        .option-btn.wrong-flash {
+            background: #f44336 !important;
+            border-color: #fff !important;
+            color: #fff !important;
+            animation: flashRed 0.5s;
+            opacity: 1 !important;
+        }
+        @keyframes flashGreen {
+            0%,
+            100% {
+                box-shadow: 0 0 0 rgba(76, 175, 80, 0);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(76, 175, 80, 0.9);
+            }
+        }
+        @keyframes flashRed {
+            0%,
+            100% {
+                box-shadow: 0 0 0 rgba(244, 67, 54, 0);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(244, 67, 54, 0.9);
+            }
+        }
+        #status-message {
+            text-align: center;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #ffe082;
+            min-height: 1.5em;
+            letter-spacing: 0.04em;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .modal-panel {
+            background: #fefefe;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 750px;
+            width: 95%;
+            max-height: 85vh;
+            overflow-y: auto;
+            color: #333;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            position: relative;
+            font-family: var(--font-main);
+        }
+        .modal-panel h2 {
+            font-family: var(--font-title);
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+            color: #b71c1c;
+            text-align: center;
+            letter-spacing: 0.05em;
+        }
+        .modal-panel h3 {
+            font-family: var(--font-title);
+            font-size: 1.1rem;
+            margin: 12px 0 6px;
+            color: #333;
+        }
+        .modal-panel label {
+            font-weight: bold;
+            display: block;
+            margin: 6px 0 3px;
+            font-size: 0.9rem;
+        }
+        .modal-panel input,
+        .modal-panel textarea,
+        .modal-panel select {
+            width: 100%;
+            padding: 8px 12px;
+            font-size: 0.95rem;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-family: var(--font-main);
+            transition: border 0.2s;
+        }
+        .modal-panel input:focus,
+        .modal-panel textarea:focus,
+        .modal-panel select:focus {
+            border-color: #c62828;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.1);
+        }
+        .modal-panel textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-size: 0.85rem;
+        }
+        .modal-panel button {
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 4px;
+            font-family: var(--font-title);
+            letter-spacing: 0.04em;
+        }
+        .btn-primary {
+            background: #c62828;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: #e53935;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        .btn-secondary {
+            background: #555;
+            color: #fff;
+        }
+        .btn-secondary:hover {
+            background: #777;
+        }
+        .btn-success {
+            background: #2e7d32;
+            color: #fff;
+        }
+        .btn-success:hover {
+            background: #43a047;
+        }
+        .btn-warning {
+            background: #f57c00;
+            color: #fff;
+        }
+        .btn-warning:hover {
+            background: #ff9800;
+        }
+        .btn-close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            cursor: pointer;
+            color: #666;
+            padding: 0 6px;
+            line-height: 1;
+        }
+        .btn-close:hover {
+            color: #c62828;
+        }
+        .question-list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            margin: 4px 0;
+            background: #f5f5f5;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .question-list-item span {
+            flex: 1;
+            min-width: 150px;
+        }
+        .question-list-item .q-num {
+            font-weight: bold;
+            color: #c62828;
+            min-width: 24px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .badge-correct {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+        #victory-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.5s;
+        }
+        #victory-panel {
+            background: linear-gradient(135deg, #fff8e1, #fff3e0);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            border: 6px solid #ffc107;
+            box-shadow: 0 0 80px rgba(255, 193, 7, 0.6);
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.08);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        #victory-panel h2 {
+            font-family: var(--font-title);
+            font-size: 2.5rem;
+            color: #c62828;
+            text-shadow: 2px 2px 0 #ffcdd2;
+            letter-spacing: 0.06em;
+        }
+        #victory-panel .trophy {
+            font-size: 5rem;
+            animation: trophyBounce 0.8s ease-in-out infinite alternate;
+        }
+        @keyframes trophyBounce {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(-20px);
+            }
+        }
+        #victory-score {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #333;
+            margin: 12px 0;
+        }
+        #victory-panel button {
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 8px;
+            transition: all 0.2s;
+            font-family: var(--font-title);
+            letter-spacing: 0.05em;
+        }
+        .hidden {
+            display: none !important;
+        }
+        @media (max-width: 900px) {
+            #battlefield {
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+                padding: 6px;
+            }
+            .team-zone {
+                flex: 0 0 auto;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                padding: 8px;
+                width: 100%;
+            }
+            #enemy-zone {
+                flex: 0 0 auto;
+                width: 100%;
+                padding: 8px;
+            }
+            .soldier {
+                width: 34px;
+                height: 54px;
+            }
+            .soldier-body {
+                width: 24px;
+                height: 30px;
+            }
+            .soldier-head {
+                width: 22px;
+                height: 20px;
+                bottom: 26px;
+            }
+            .soldier-hat {
+                width: 26px;
+                height: 11px;
+                bottom: 38px;
+            }
+            .soldier-hat-brim {
+                width: 30px;
+                height: 6px;
+                bottom: 36px;
+            }
+            .soldier-star {
+                width: 8px;
+                height: 8px;
+                bottom: 40px;
+            }
+            .soldier-legs {
+                bottom: -6px;
+                gap: 4px;
+            }
+            .soldier-leg {
+                width: 8px;
+                height: 12px;
+            }
+            .soldier-gun {
+                width: 14px;
+                height: 3px;
+                right: -6px;
+                bottom: 10px;
+            }
+            .enemy {
+                width: 34px;
+                height: 50px;
+            }
+            .enemy-body {
+                width: 22px;
+                height: 26px;
+            }
+            .enemy-head {
+                width: 20px;
+                height: 18px;
+                bottom: 23px;
+            }
+            .enemy-helmet {
+                width: 26px;
+                height: 13px;
+                bottom: 33px;
+            }
+            .enemy-helmet-brim {
+                width: 30px;
+                height: 5px;
+                bottom: 31px;
+            }
+            .enemy-legs {
+                bottom: -5px;
+                gap: 3px;
+            }
+            .enemy-leg {
+                width: 7px;
+                height: 10px;
+            }
+            .buzzer-btn {
+                padding: 12px 20px;
+                font-size: 1rem;
+                min-width: 120px;
+                border-radius: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 游戏主容器 ==================== -->
+    <div id="game-container">
+        <div id="top-bar">
+            <div id="game-title"><span class="star-icon">★</span> 保家卫国 · 数学大作战 <span class="star-icon">★</span></div>
+            <div id="top-controls">
+                <span id="timer-display">⏱ 20</span>
+                <button class="top-btn" onclick="openQuestionManager()">📋 题库管理</button>
+                <button class="top-btn" onclick="openSettings()">⚙️ 设置</button>
+                <button class="top-btn" onclick="toggleSound()" id="sound-btn">🔊 音效</button>
+                <button class="top-btn" onclick="toggleFullscreen()">📺 全屏</button>
+                <button class="top-btn emergency" onclick="resetGame()">🔄 重置</button>
+                <button class="top-btn" onclick="pauseGame()" id="pause-btn">⏯️ 暂停</button>
+            </div>
+        </div>
+        <div id="battlefield">
+            <div class="team-zone" id="red-zone">
+                <div class="team-name-label" style="color:#ff8a80;">🔴 <span id="red-team-name-display">红队·八路军</span></div>
+                <div class="team-score">⭐<span id="red-score">0</span></div>
+                <div class="soldiers-row" id="red-soldiers"></div>
+            </div>
+            <div id="enemy-zone">
+                <div id="enemy-zone-label">⚠️ 日本鬼子阵地 ⚠️</div>
+                <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;">
+                    <div>
+                        <div class="enemy-group-label" style="color:#ff8a80;">🔴红队目标</div>
+                        <div class="enemy-subgroup red-target" id="enemy-group-red"></div>
+                    </div>
+                    <div>
+                        <div class="enemy-group-label" style="color:#82b1ff;">🔵蓝队目标</div>
+                        <div class="enemy-subgroup blue-target" id="enemy-group-blue"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="team-zone" id="blue-zone">
+                <div class="team-name-label" style="color:#82b1ff;">🔵 <span id="blue-team-name-display">蓝队·八路军</span></div>
+                <div class="team-score">⭐<span id="blue-score">0</span></div>
+                <div class="soldiers-row" id="blue-soldiers"></div>
+            </div>
+        </div>
+        <div id="question-zone">
+            <div id="current-turn-indicator">🎯 抢答模式 — 等待游戏开始...</div>
+            <div id="question-text">请点击"开始游戏"按钮，或先导入题目</div>
+            <!-- 抢答按钮区 -->
+            <div id="buzzer-area">
+                <button class="buzzer-btn red-buzzer" id="buzzer-red-btn" disabled onclick="buzzerPressed('red')">
+                    🔴 红队抢答！<br><small style="font-size:0.7em;">快捷键 Q</small>
+                </button>
+                <span style="color:#ffe082;font-weight:bold;font-size:1.1rem;">⚡先抢再答⚡</span>
+                <button class="buzzer-btn blue-buzzer" id="buzzer-blue-btn" disabled onclick="buzzerPressed('blue')">
+                    🔵 蓝队抢答！<br><small style="font-size:0.7em;">快捷键 P</small>
+                </button>
+            </div>
+            <div id="options-grid">
+                <button class="option-btn" onclick="submitAnswer(0)" disabled id="opt0">A</button>
+                <button class="option-btn" onclick="submitAnswer(1)" disabled id="opt1">B</button>
+                <button class="option-btn" onclick="submitAnswer(2)" disabled id="opt2">C</button>
+                <button class="option-btn" onclick="submitAnswer(3)" disabled id="opt3">D</button>
+            </div>
+            <div id="status-message"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 题库管理弹窗 ==================== -->
+    <div class="modal-overlay hidden" id="question-manager-modal">
+        <div class="modal-panel">
+            <button class="btn-close" onclick="closeQuestionManager()">✕</button>
+            <h2>📋 题库管理</h2>
+            <p style="text-align:center;color:#666;font-size:0.85rem;">当前题库：<strong id="q-count-display">0</strong> 道题目</p>
+            <h3>➕ 手动添加题目</h3>
+            <label>题目内容：</label>
+            <input type="text" id="add-q-text" placeholder="例如：25 + 17 = ?">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div><label>A选项：</label><input type="text" id="add-q-a" placeholder="选项A"></div>
+                <div><label>B选项：</label><input type="text" id="add-q-b" placeholder="选项B"></div>
+                <div><label>C选项：</label><input type="text" id="add-q-c" placeholder="选项C"></div>
+                <div><label>D选项：</label><input type="text" id="add-q-d" placeholder="选项D"></div>
+            </div>
+            <label>正确答案：</label>
+            <select id="add-q-answer">
+                <option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option>
+            </select>
+            <button class="btn-primary" onclick="addSingleQuestion()">✅ 添加此题</button>
+            <h3>📥 批量导入题目</h3>
+            <p style="font-size:0.8rem;color:#888;">格式：题目,选项A,选项B,选项C,选项D,正确答案(A/B/C/D) —— 每行一道题</p>
+            <textarea id="batch-import-text" placeholder="25+17=?,42,38,32,45,A&#10;100-36=?,64,74,54,66,A&#10;8×7=?,54,56,48,64,B"></textarea>
+            <button class="btn-success" onclick="batchImportQuestions()">📥 批量导入</button>
+            <h3>📚 题目列表 <button class="btn-warning" onclick="loadSampleQuestions()" style="font-size:0.8rem;">载入示例题库(10题)</button></h3>
+            <div id="question-list-container" style="max-height:250px;overflow-y:auto;">
+                <p style="color:#999;">暂无题目，请添加或导入</p>
+            </div>
+            <div style="text-align:right;margin-top:8px;">
+                <button class="btn-secondary" onclick="clearAllQuestions()">🗑 清空题库</button>
+                <button class="btn-primary" onclick="saveQuestionsToStorage()">💾 保存到本地</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 游戏设置弹窗 ==================== -->
+    <div class="modal-overlay hidden" id="settings-modal">
+        <div class="modal-panel" style="max-width:500px;">
+            <button class="btn-close" onclick="closeSettings()">✕</button>
+            <h2>⚙️ 游戏设置</h2>
+            <label>红队队名：</label><input type="text" id="setting-red-name" value="红队·八路军">
+            <label>蓝队队名：</label><input type="text" id="setting-blue-name" value="蓝队·八路军">
+            <label>每队需消灭鬼子数量：</label><input type="number" id="setting-enemy-count" value="5" min="1" max="10">
+            <label>答题时间限制：</label>
+            <select id="setting-time-limit">
+                <option value="10">10秒</option><option value="20" selected>20秒</option><option value="30">30秒</option><option value="0">不限制</option>
+            </select>
+            <label>出题方式：</label>
+            <select id="setting-question-mode">
+                <option value="random">随机抽取</option><option value="sequential">按顺序出题</option>
+            </select>
+            <p style="font-size:0.8rem;color:#c62828;text-align:center;margin-top:8px;">🎯 本游戏为<strong>抢答模式</strong>：题目出现后两队抢答，抢到者答题。<br>答对消灭鬼子；答错则对方得分+消灭鬼子！</p>
+            <button class="btn-primary" onclick="applySettings()" style="width:100%;margin-top:10px;">✅ 应用设置并准备游戏</button>
+        </div>
+    </div>
+
+    <!-- ==================== 胜利弹窗 ==================== -->
+    <div class="hidden" id="victory-overlay">
+        <div id="victory-panel">
+            <div class="trophy">🏆</div>
+            <h2 id="victory-title">胜利！</h2>
+            <div id="victory-score">最终比分：<span id="victory-score-detail"></span></div>
+            <p id="victory-stats" style="color:#555;"></p>
+            <button class="btn-primary" onclick="playAgain()">🔁 再来一局</button>
+            <button class="btn-secondary" onclick="backToMenu()">🏠 返回主菜单</button>
+        </div>
+    </div>
+
+    <script>
+        console.log(`
+        ╔══════════════════════════════════════════╗
+        ║ 《保家卫国·数学大作战》抢答版 使用说明 ║
+        ╠══════════════════════════════════════════╣
+        ║ 1.「题库管理」导入或添加数学题目         ║
+        ║ 2.「设置」调整队名/时间/鬼子数量         ║
+        ║ 3.「开始游戏」进入抢答对战模式           ║
+        ║ 4.题目出现→两队抢答→抢到者答题           ║
+        ║ 5.答对消灭鬼子，答错对方得分+消灭鬼子    ║
+        ║ 6.先消灭对方所有鬼子的队伍获胜           ║
+        ║ 7.教师点击抢答按钮判断谁先举手           ║
+        ║ 8.键盘快捷键：Q=红队抢答 P=蓝队抢答      ║
+        ║    答题阶段：1/2/3/4 或 A/B/C/D 选答案   ║
+        ╚══════════════════════════════════════════╝
+          `);
+
+        // ==================== 全局状态 ====================
+        const STATE = {
+            questions: [],
+            questionIndex: 0,
+            questionMode: 'random',
+            timeLimit: 20,
+            enemyCount: 5,
+            redName: '红队·八路军',
+            blueName: '蓝队·八路军',
+            redScore: 0,
+            blueScore: 0,
+            redEnemiesRemaining: 5,
+            blueEnemiesRemaining: 5,
+            // 抢答模式新增状态
+            phase: 'idle', // 'idle' | 'buzzer' | 'answering'
+            buzzerWinner: null, // 'red' | 'blue' | null
+            currentQuestion: null,
+            timerInterval: null,
+            timeRemaining: 0,
+            isPaused: false,
+            isGameActive: false,
+            soundEnabled: true,
+            totalAnswers: 0,
+            correctAnswers: 0,
+            usedQuestionsThisRound: [],
+        };
+
+        // ==================== 音效引擎 ====================
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+            return audioCtx;
+        }
+
+        function playTone(freq, duration, type = 'square', vol = 0.08) {
+            if (!STATE.soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(vol, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playBuzzerSound() {
+            playTone(880, 0.1, 'square', 0.12);
+            setTimeout(() => playTone(1100, 0.15, 'triangle', 0.1), 100);
+        }
+
+        function playCorrectSound() {
+            playTone(523, 0.15, 'square', 0.1);
+            setTimeout(() => playTone(659, 0.15, 'square', 0.1), 150);
+            setTimeout(() => playTone(784, 0.25, 'triangle', 0.12), 300);
+        }
+
+        function playWrongSound() {
+            playTone(200, 0.4, 'sawtooth', 0.06);
+        }
+
+        function playExplosionSound() {
+            playTone(80, 0.3, 'sawtooth', 0.15);
+            setTimeout(() => playTone(60, 0.25, 'square', 0.1), 100);
+        }
+
+        function playVictorySound() {
+            const notes = [523, 659, 784, 1047];
+            notes.forEach((f, i) => setTimeout(() => playTone(f, 0.3, 'triangle', 0.12), i * 200));
+        }
+
+        // ==================== 本地存储 ====================
+        function saveToStorage(key, data) {
+            try { localStorage.setItem('baojiaweiguo_v2_' + key, JSON.stringify(data)); } catch (e) {}
+        }
+
+        function loadFromStorage(key, defaultValue) {
+            try {
+                const raw = localStorage.getItem('baojiaweiguo_v2_' + key);
+                return raw ? JSON.parse(raw) : defaultValue;
+            } catch (e) { return defaultValue; }
+        }
+
+        function saveAllQuestions() { saveToStorage('questions', STATE.questions); }
+
+        function loadAllQuestions() {
+            STATE.questions = loadFromStorage('questions', []);
+            if (STATE.questions.length === 0) {
+                STATE.questions = getSampleQuestions();
+                saveAllQuestions();
+            }
+        }
+
+        function getSampleQuestions() {
+            return [
+                { text: '25 + 17 = ?', options: ['42', '38', '32', '45'], correct: 0 },
+                { text: '100 - 36 = ?', options: ['64', '74', '54', '66'], correct: 0 },
+                { text: '8 × 7 = ?', options: ['54', '56', '48', '64'], correct: 1 },
+                { text: '63 ÷ 9 = ?', options: ['6', '8', '7', '9'], correct: 2 },
+                { text: '小明有15颗糖，吃了7颗，还剩几颗？', options: ['7', '8', '9', '6'], correct: 1 },
+                { text: '5 × 6 + 4 = ?', options: ['30', '34', '26', '38'], correct: 1 },
+                { text: '一个正方形有4条边，3个正方形共有几条边？', options: ['7', '10', '12', '16'], correct: 2 },
+                { text: '48是6的几倍？', options: ['6', '7', '8', '9'], correct: 2 },
+                { text: '小红有20元，买铅笔花了3元，买本子花了5元，还剩多少元？', options: ['10', '12', '11', '13'],
+                correct: 1 },
+                { text: '下列哪个数是偶数？', options: ['15', '23', '18', '31'], correct: 2 },
+            ];
+        }
+
+        const $ = (sel) => document.querySelector(sel);
+        const $$ = (sel) => document.querySelectorAll(sel);
+
+        // ==================== 战场构建 ====================
+        function buildBattlefield() {
+            const redSoldiersRow = $('#red-soldiers');
+            const blueSoldiersRow = $('#blue-soldiers');
+            const enemyGroupRed = $('#enemy-group-red');
+            const enemyGroupBlue = $('#enemy-group-blue');
+            redSoldiersRow.innerHTML = '';
+            blueSoldiersRow.innerHTML = '';
+            enemyGroupRed.innerHTML = '';
+            enemyGroupBlue.innerHTML = '';
+            for (let i = 0; i < STATE.enemyCount; i++) {
+                redSoldiersRow.appendChild(createSoldierElement('red', i));
+                blueSoldiersRow.appendChild(createSoldierElement('blue', i));
+            }
+            for (let i = 0; i < STATE.enemyCount; i++) {
+                enemyGroupRed.appendChild(createEnemyElement('red', i));
+                enemyGroupBlue.appendChild(createEnemyElement('blue', i));
+            }
+        }
+
+        function createSoldierElement(team, index) {
+            const div = document.createElement('div');
+            div.className = 'soldier';
+            div.id = `soldier-${team}-${index}`;
+            div.innerHTML = `
+            <div class="soldier-hat"></div><div class="soldier-hat-brim"></div><div class="soldier-star"></div>
+            <div class="soldier-head"></div><div class="soldier-body"></div><div class="soldier-belt"></div>
+            <div class="soldier-gun"></div><div class="soldier-legs"><div class="soldier-leg"></div><div class="soldier-leg"></div></div>`;
+            return div;
+        }
+
+        function createEnemyElement(targetTeam, index) {
+            const div = document.createElement('div');
+            div.className = 'enemy';
+            div.id = `enemy-${targetTeam}-${index}`;
+            div.innerHTML = `
+            <div class="enemy-helmet"></div><div class="enemy-helmet-brim"></div><div class="enemy-head"></div>
+            <div class="enemy-body"></div><div class="enemy-belt"></div>
+            <div class="enemy-legs"><div class="enemy-leg"></div><div class="enemy-leg"></div></div>
+            <div class="enemy-face">😐</div>`;
+            return div;
+        }
+
+        // ==================== 游戏流程 ====================
+        function startGame() {
+            if (STATE.questions.length === 0) {
+                alert('题库为空！请先在「题库管理」中添加或导入题目。');
+                openQuestionManager();
+                return;
+            }
+            STATE.redScore = 0;
+            STATE.blueScore = 0;
+            STATE.redEnemiesRemaining = STATE.enemyCount;
+            STATE.blueEnemiesRemaining = STATE.enemyCount;
+            STATE.phase = 'idle';
+            STATE.buzzerWinner = null;
+            STATE.isGameActive = true;
+            STATE.isPaused = false;
+            STATE.totalAnswers = 0;
+            STATE.correctAnswers = 0;
+            STATE.usedQuestionsThisRound = [];
+            STATE.questionIndex = 0;
+            updateScoreDisplay();
+            buildBattlefield();
+            updateTeamHighlight();
+            updateTurnIndicator();
+            $('#status-message').textContent = '';
+            $('#pause-btn').textContent = '⏯️ 暂停';
+            setBuzzerButtonsEnabled(false);
+            enableOptionButtons(false);
+            clearOptionStyles();
+            nextQuestion();
+            $('#victory-overlay').classList.add('hidden');
+        }
+
+        function resetGame() {
+            clearTimer();
+            STATE.isGameActive = false;
+            STATE.isPaused = false;
+            STATE.phase = 'idle';
+            STATE.buzzerWinner = null;
+            STATE.redScore = 0;
+            STATE.blueScore = 0;
+            STATE.redEnemiesRemaining = STATE.enemyCount;
+            STATE.blueEnemiesRemaining = STATE.enemyCount;
+            updateScoreDisplay();
+            buildBattlefield();
+            updateTeamHighlight();
+            $('#question-text').textContent = '请点击"开始游戏"按钮，或先导入题目';
+            $('#current-turn-indicator').textContent = '🎯 抢答模式 — 等待游戏开始...';
+            $('#status-message').textContent = '';
+            $('#timer-display').textContent = STATE.timeLimit > 0 ? '⏱ ' + STATE.timeLimit : '⏱ ∞';
+            $('#timer-display').classList.remove('urgent');
+            setBuzzerButtonsEnabled(false);
+            enableOptionButtons(false);
+            clearOptionStyles();
+            $('#victory-overlay').classList.add('hidden');
+            $('#pause-btn').textContent = '⏯️ 暂停';
+            $('#red-zone').classList.remove('active-team');
+            $('#blue-zone').classList.remove('active-team');
+        }
+
+        function pauseGame() {
+            if (!STATE.isGameActive) return;
+            STATE.isPaused = !STATE.isPaused;
+            if (STATE.isPaused) {
+                clearTimer();
+                $('#pause-btn').textContent = '▶️ 继续';
+                $('#status-message').textContent = '⏸ 游戏已暂停';
+                setBuzzerButtonsEnabled(false);
+                enableOptionButtons(false);
+            } else {
+                $('#pause-btn').textContent = '⏯️ 暂停';
+                $('#status-message').textContent = '';
+                // 恢复对应阶段的按钮状态
+                if (STATE.phase === 'buzzer') {
+                    setBuzzerButtonsEnabled(true);
+                    enableOptionButtons(false);
+                } else if (STATE.phase === 'answering') {
+                    setBuzzerButtonsEnabled(false);
+                    enableOptionButtons(true);
+                }
+                startTimer();
+            }
+        }
+
+        function nextQuestion() {
+            if (!STATE.isGameActive || STATE.isPaused) return;
+            clearTimer();
+            clearOptionStyles();
+            STATE.phase = 'buzzer';
+            STATE.buzzerWinner = null;
+            updateTeamHighlight();
+            setBuzzerButtonsEnabled(true);
+            enableOptionButtons(false);
+
+            if (STATE.redEnemiesRemaining <= 0 || STATE.blueEnemiesRemaining <= 0) {
+                endGame();
+                return;
+            }
+
+            let q;
+            if (STATE.questionMode === 'sequential') {
+                if (STATE.questionIndex >= STATE.questions.length) STATE.questionIndex = 0;
+                q = STATE.questions[STATE.questionIndex];
+                STATE.questionIndex++;
+            } else {
+                const available = STATE.questions.filter((_, i) => !STATE.usedQuestionsThisRound.includes(i));
+                if (available.length === 0) {
+                    STATE.usedQuestionsThisRound = [];
+                    q = STATE.questions[Math.floor(Math.random() * STATE.questions.length)];
+                } else {
+                    q = available[Math.floor(Math.random() * available.length)];
+                }
+                const qIndex = STATE.questions.indexOf(q);
+                if (qIndex >= 0) STATE.usedQuestionsThisRound.push(qIndex);
+            }
+            STATE.currentQuestion = q;
+            displayQuestion(q);
+            STATE.timeRemaining = STATE.timeLimit;
+            updateTimerDisplay();
+            if (STATE.timeLimit > 0) startTimer();
+            updateTurnIndicator();
+            $('#status-message').textContent = '🔔 请两队抢答！点击下方按钮或按键盘 Q / P';
+        }
+
+        function displayQuestion(q) {
+            $('#question-text').textContent = '❓ ' + q.text;
+            const optBtns = ['#opt0', '#opt1', '#opt2', '#opt3'];
+            const labels = ['A', 'B', 'C', 'D'];
+            optBtns.forEach((sel, i) => {
+                const btn = $(sel);
+                btn.textContent = labels[i] + '. ' + q.options[i];
+                btn.disabled = true;
+                btn.classList.remove('correct-flash', 'wrong-flash');
+            });
+        }
+
+        // 抢答按钮点击
+        function buzzerPressed(team) {
+            if (!STATE.isGameActive || STATE.isPaused) return;
+            if (STATE.phase !== 'buzzer') return;
+            // 抢答成功
+            STATE.phase = 'answering';
+            STATE.buzzerWinner = team;
+            setBuzzerButtonsEnabled(false);
+            enableOptionButtons(true);
+            updateTeamHighlight();
+            updateTurnIndicator();
+            playBuzzerSound();
+            $('#status-message').textContent =
+                `⚡ ${team === 'red' ? STATE.redName : STATE.blueName} 抢到答题权！请作答（点击选项或按1/2/3/4）`;
+            // 如果剩余时间少于5秒，延长到5秒
+            if (STATE.timeLimit > 0 && STATE.timeRemaining < 5) {
+                STATE.timeRemaining = 5;
+                updateTimerDisplay();
+            }
+        }
+
+        // 提交答案
+        function submitAnswer(optionIndex) {
+            if (!STATE.isGameActive || STATE.isPaused) return;
+            if (STATE.phase !== 'answering') return;
+            if (!STATE.currentQuestion) return;
+            if (STATE.buzzerWinner === null) return;
+
+            clearTimer();
+            const isCorrect = (optionIndex === STATE.currentQuestion.correct);
+            const answeringTeam = STATE.buzzerWinner;
+            STATE.totalAnswers++;
+
+            const optBtns = ['#opt0', '#opt1', '#opt2', '#opt3'];
+            optBtns.forEach((sel, i) => {
+                const btn = $(sel);
+                btn.disabled = true;
+                if (i === STATE.currentQuestion.correct) btn.classList.add('correct-flash');
+                if (i === optionIndex && !isCorrect) btn.classList.add('wrong-flash');
+            });
+            setBuzzerButtonsEnabled(false);
+
+            if (isCorrect) {
+                STATE.correctAnswers++;
+                playCorrectSound();
+                if (answeringTeam === 'red') {
+                    STATE.redScore++;
+                    STATE.redEnemiesRemaining--;
+                    eliminateEnemy('red', STATE.redEnemiesRemaining);
+                } else {
+                    STATE.blueScore++;
+                    STATE.blueEnemiesRemaining--;
+                    eliminateEnemy('blue', STATE.blueEnemiesRemaining);
+                }
+                updateScoreDisplay();
+                $('#status-message').textContent =
+                    `✅ ${answeringTeam === 'red' ? STATE.redName : STATE.blueName} 答题正确！消灭1个鬼子！`;
+            } else {
+                playWrongSound();
+                // 答错惩罚：对方得分+消灭鬼子
+                const opponentTeam = answeringTeam === 'red' ? 'blue' : 'red';
+                if (opponentTeam === 'red') {
+                    STATE.redScore++;
+                    STATE.redEnemiesRemaining--;
+                    eliminateEnemy('red', STATE.redEnemiesRemaining);
+                } else {
+                    STATE.blueScore++;
+                    STATE.blueEnemiesRemaining--;
+                    eliminateEnemy('blue', STATE.blueEnemiesRemaining);
+                }
+                updateScoreDisplay();
+                $('#status-message').textContent =
+                    `❌ ${answeringTeam === 'red' ? STATE.redName : STATE.blueName} 答题错误！${opponentTeam === 'red' ? STATE.redName : STATE.blueName} 获得奖励攻击！`;
+            }
+
+            STATE.phase = 'idle';
+            STATE.buzzerWinner = null;
+            updateTeamHighlight();
+            updateTurnIndicator();
+
+            setTimeout(() => {
+                if (!STATE.isGameActive || STATE.isPaused) return;
+                if (STATE.redEnemiesRemaining <= 0 || STATE.blueEnemiesRemaining <= 0) {
+                    endGame();
+                    return;
+                }
+                nextQuestion();
+            }, isCorrect ? 1400 : 2000);
+        }
+
+        function eliminateEnemy(targetTeam, remainingCount) {
+            const enemyId = `enemy-${targetTeam}-${remainingCount}`;
+            const enemyEl = document.getElementById(enemyId);
+            if (enemyEl) {
+                const rect = enemyEl.getBoundingClientRect();
+                const battlefieldRect = $('#battlefield').getBoundingClientRect();
+                const explosion = document.createElement('div');
+                explosion.className = 'explosion';
+                explosion.style.left = (rect.left - battlefieldRect.left + rect.width / 2 - 25) + 'px';
+                explosion.style.top = (rect.top - battlefieldRect.top + rect.height / 2 - 25) + 'px';
+                $('#battlefield').appendChild(explosion);
+                setTimeout(() => explosion.remove(), 700);
+                playExplosionSound();
+                enemyEl.classList.add('eliminated');
+                const faceEl = enemyEl.querySelector('.enemy-face');
+                if (faceEl) faceEl.textContent = '💥';
+            }
+        }
+
+        function endGame() {
+            clearTimer();
+            STATE.isGameActive = false;
+            STATE.phase = 'idle';
+            STATE.buzzerWinner = null;
+            setBuzzerButtonsEnabled(false);
+            enableOptionButtons(false);
+            $('#status-message').textContent = '';
+            $('#red-zone').classList.remove('active-team');
+            $('#blue-zone').classList.remove('active-team');
+
+            let winnerName, winnerTeam;
+            if (STATE.redEnemiesRemaining <= 0 && STATE.blueEnemiesRemaining <= 0) {
+                winnerName = '两队';
+                winnerTeam = 'draw';
+            } else if (STATE.redEnemiesRemaining <= 0) {
+                winnerName = STATE.redName;
+                winnerTeam = 'red';
+            } else {
+                winnerName = STATE.blueName;
+                winnerTeam = 'blue';
+            }
+            const accuracy = STATE.totalAnswers > 0 ? Math.round((STATE.correctAnswers / STATE.totalAnswers) * 100) : 0;
+            if (winnerTeam === 'draw') {
+                $('#victory-title').textContent = '🤝 平局！';
+                $('#victory-panel h2').css('color', '#ff9800');
+            } else {
+                $('#victory-title').textContent = '🎉 ' + winnerName + ' 获胜！';
+                $('#victory-panel h2').css('color', winnerTeam === 'red' ? '#c62828' : '#1565c0');
+            }
+            $('#victory-score-detail').textContent =
+                `${STATE.redName}: ${STATE.redScore}分 | ${STATE.blueName}: ${STATE.blueScore}分`;
+            $('#victory-stats').textContent =
+                `本局答题正确率：${accuracy}%（共${STATE.totalAnswers}题，正确${STATE.correctAnswers}题）`;
+            $('#victory-overlay').classList.remove('hidden');
+            if (winnerTeam !== 'draw') playVictorySound();
+        }
+
+        function playAgain() {
+            $('#victory-overlay').classList.add('hidden');
+            resetGame();
+            startGame();
+        }
+
+        function backToMenu() {
+            $('#victory-overlay').classList.add('hidden');
+            resetGame();
+            $('#question-text').textContent = '请点击"开始游戏"按钮，或先导入题目';
+            $('#current-turn-indicator').textContent = '🎯 抢答模式 — 等待游戏开始...';
+        }
+
+        // ==================== 计时器 ====================
+        function startTimer() {
+            if (STATE.timeLimit <= 0) return;
+            STATE.timeRemaining = STATE.timeLimit;
+            updateTimerDisplay();
+            STATE.timerInterval = setInterval(() => {
+                STATE.timeRemaining--;
+                updateTimerDisplay();
+                if (STATE.timeRemaining <= 0) {
+                    clearTimer();
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        function clearTimer() {
+            if (STATE.timerInterval) { clearInterval(STATE.timerInterval);
+                STATE.timerInterval = null; }
+            $('#timer-display').classList.remove('urgent');
+        }
+
+        function updateTimerDisplay() {
+            const display = $('#timer-display');
+            if (STATE.timeLimit <= 0) {
+                display.textContent = '⏱ ∞';
+                display.classList.remove('urgent');
+            } else {
+                display.textContent = '⏱ ' + STATE.timeRemaining;
+                if (STATE.timeRemaining <= 5 && STATE.timeRemaining > 0 && STATE.isGameActive && !STATE.isPaused) {
+                    display.classList.add('urgent');
+                } else {
+                    display.classList.remove('urgent');
+                }
+            }
+        }
+
+        function handleTimeUp() {
+            if (!STATE.isGameActive || STATE.isPaused) return;
+            playWrongSound();
+            STATE.totalAnswers++;
+            if (STATE.phase === 'buzzer') {
+                // 没人抢答
+                $('#status-message').textContent = '⏰ 时间到！无人抢答，进入下一题';
+            } else if (STATE.phase === 'answering') {
+                // 抢到了但没作答，视为答错
+                const answeringTeam = STATE.buzzerWinner;
+                const opponentTeam = answeringTeam === 'red' ? 'blue' : 'red';
+                if (opponentTeam === 'red') {
+                    STATE.redScore++;
+                    STATE.redEnemiesRemaining--;
+                    eliminateEnemy('red', STATE.redEnemiesRemaining);
+                } else {
+                    STATE.blueScore++;
+                    STATE.blueEnemiesRemaining--;
+                    eliminateEnemy('blue', STATE.blueEnemiesRemaining);
+                }
+                updateScoreDisplay();
+                $('#status-message').textContent =
+                    `⏰ 时间到！${answeringTeam === 'red' ? STATE.redName : STATE.blueName} 未作答，${opponentTeam === 'red' ? STATE.redName : STATE.blueName} 获得奖励攻击！`;
+            }
+            STATE.phase = 'idle';
+            STATE.buzzerWinner = null;
+            setBuzzerButtonsEnabled(false);
+            enableOptionButtons(false);
+            updateTeamHighlight();
+            updateTurnIndicator();
+            setTimeout(() => {
+                if (!STATE.isGameActive || STATE.isPaused) return;
+                if (STATE.redEnemiesRemaining <= 0 || STATE.blueEnemiesRemaining <= 0) { endGame(); return; }
+                nextQuestion();
+            }, 1600);
+        }
+
+        // ==================== UI 更新 ====================
+        function updateScoreDisplay() {
+            $('#red-score').textContent = STATE.redScore;
+            $('#blue-score').textContent = STATE.blueScore;
+            $('#red-team-name-display').textContent = STATE.redName;
+            $('#blue-team-name-display').textContent = STATE.blueName;
+        }
+
+        function updateTeamHighlight() {
+            const redZone = $('#red-zone');
+            const blueZone = $('#blue-zone');
+            redZone.classList.remove('active-team');
+            blueZone.classList.remove('active-team');
+            if (STATE.isGameActive && !STATE.isPaused && STATE.phase === 'answering' && STATE.buzzerWinner) {
+                if (STATE.buzzerWinner === 'red') redZone.classList.add('active-team');
+                else blueZone.classList.add('active-team');
+            }
+        }
+
+        function updateTurnIndicator() {
+            if (!STATE.isGameActive) {
+                $('#current-turn-indicator').textContent = '🎯 抢答模式 — 等待游戏开始...';
+                return;
+            }
+            if (STATE.isPaused) {
+                $('#current-turn-indicator').textContent = '⏸ 游戏已暂停';
+                return;
+            }
+            if (STATE.phase === 'buzzer') {
+                $('#current-turn-indicator').textContent = '🔔 抢答阶段！红队按 Q / 蓝队按 P 或点击下方按钮';
+            } else if (STATE.phase === 'answering' && STATE.buzzerWinner) {
+                const teamName = STATE.buzzerWinner === 'red' ? STATE.redName : STATE.blueName;
+                const emoji = STATE.buzzerWinner === 'red' ? '🔴' : '🔵';
+                $('#current-turn-indicator').textContent = `${emoji} ${teamName} 正在答题中...`;
+            } else {
+                $('#current-turn-indicator').textContent = '🎯 准备下一轮抢答...';
+            }
+        }
+
+        function setBuzzerButtonsEnabled(enabled) {
+            $('#buzzer-red-btn').disabled = !enabled;
+            $('#buzzer-blue-btn').disabled = !enabled;
+        }
+
+        function enableOptionButtons(enabled) {
+            ['#opt0', '#opt1', '#opt2', '#opt3'].forEach(sel => { $(sel).disabled = !enabled; });
+        }
+
+        function clearOptionStyles() {
+            ['#opt0', '#opt1', '#opt2', '#opt3'].forEach(sel => { $(sel).classList.remove('correct-flash',
+                    'wrong-flash'); });
+        }
+
+        // ==================== 设置面板 ====================
+        function openSettings() {
+            $('#setting-red-name').value = STATE.redName;
+            $('#setting-blue-name').value = STATE.blueName;
+            $('#setting-enemy-count').value = STATE.enemyCount;
+            $('#setting-time-limit').value = STATE.timeLimit;
+            $('#setting-question-mode').value = STATE.questionMode;
+            $('#settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettings() { $('#settings-modal').classList.add('hidden'); }
+
+        function applySettings() {
+            STATE.redName = $('#setting-red-name').value.trim() || '红队·八路军';
+            STATE.blueName = $('#setting-blue-name').value.trim() || '蓝队·八路军';
+            STATE.enemyCount = Math.max(1, Math.min(10, parseInt($('#setting-enemy-count').value) || 5));
+            STATE.timeLimit = parseInt($('#setting-time-limit').value) || 20;
+            STATE.questionMode = $('#setting-question-mode').value;
+            saveToStorage('redName', STATE.redName);
+            saveToStorage('blueName', STATE.blueName);
+            saveToStorage('enemyCount', STATE.enemyCount);
+            saveToStorage('timeLimit', STATE.timeLimit);
+            saveToStorage('questionMode', STATE.questionMode);
+            updateScoreDisplay();
+            updateTimerDisplay();
+            closeSettings();
+            resetGame();
+            buildBattlefield();
+            $('#status-message').textContent = '✅ 设置已应用！点击下方按钮开始抢答对战';
+            if (!$('#start-game-btn').length) {
+                const startBtn = document.createElement('button');
+                startBtn.id = 'start-game-btn';
+                startBtn.textContent = '⚔️ 开始抢答对战！';
+                startBtn.style.cssText = `
+              display:block;margin:8px auto;padding:14px 36px;font-size:1.3rem;font-weight:900;
+              background:linear-gradient(180deg,#f44336,#c62828);color:#fff;border:3px solid #ffc107;
+              border-radius:30px;cursor:pointer;letter-spacing:0.06em;font-family:var(--font-title);
+              animation:pulseBtn 1.5s infinite;box-shadow:0 6px 20px rgba(0,0,0,0.4);transition:all 0.3s;
+            `;
+                startBtn.onclick = startGame;
+                startBtn.onmouseenter = function() { this.style.transform = 'translateY(-3px)';
+                    this.style.boxShadow = '0 10px 30px rgba(0,0,0,0.5)'; };
+                startBtn.onmouseleave = function() { this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = '0 6px 20px rgba(0,0,0,0.4)'; };
+                $('#question-zone').appendChild(startBtn);
+            }
+        }
+
+        // ==================== 题库管理 ====================
+        function openQuestionManager() {
+            refreshQuestionList();
+            $('#q-count-display').textContent = STATE.questions.length;
+            $('#question-manager-modal').classList.remove('hidden');
+        }
+
+        function closeQuestionManager() {
+            $('#question-manager-modal').classList.add('hidden');
+            $('#q-count-display').textContent = STATE.questions.length;
+        }
+
+        function refreshQuestionList() {
+            const container = $('#question-list-container');
+            if (STATE.questions.length === 0) { container.innerHTML =
+                '<p style="color:#999;">暂无题目，请添加或导入</p>'; return; }
+            container.innerHTML = STATE.questions.map((q, i) => `
+            <div class="question-list-item">
+              <span class="q-num">#${i + 1}</span><span>${q.text}</span>
+              <span class="badge badge-correct">答案:${['A','B','C','D'][q.correct]}</span>
+              <button class="btn-secondary" style="font-size:0.7rem;padding:4px 8px;" onclick="deleteQuestion(${i})">🗑</button>
+            </div>`).join('');
+        }
+
+        function addSingleQuestion() {
+            const text = $('#add-q-text').value.trim();
+            const a = $('#add-q-a').value.trim();
+            const b = $('#add-q-b').value.trim();
+            const c = $('#add-q-c').value.trim();
+            const d = $('#add-q-d').value.trim();
+            const answer = parseInt($('#add-q-answer').value);
+            if (!text || !a || !b || !c || !d) { alert('请填写题目内容和所有选项！'); return; }
+            STATE.questions.push({ text, options: [a, b, c, d], correct: answer });
+            saveAllQuestions();
+            refreshQuestionList();
+            $('#q-count-display').textContent = STATE.questions.length;
+            $('#add-q-text').value = '';
+            $('#add-q-a').value = '';
+            $('#add-q-b').value = '';
+            $('#add-q-c').value = '';
+            $('#add-q-d').value = '';
+            $('#status-message').textContent = '✅ 题目已添加！题库共' + STATE.questions.length + '题';
+        }
+
+        function batchImportQuestions() {
+            const raw = $('#batch-import-text').value.trim();
+            if (!raw) { alert('请粘贴题目数据！'); return; }
+            const lines = raw.split('\n').filter(l => l.trim());
+            let imported = 0;
+            const answerMap = { 'A': 0, 'B': 1, 'C': 2, 'D': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+            lines.forEach(line => {
+                const parts = line.split(',');
+                if (parts.length >= 6) {
+                    const text = parts[0].trim();
+                    const options = [parts[1].trim(), parts[2].trim(), parts[3].trim(), parts[4].trim()];
+                    const correct = answerMap[parts[5].trim().toUpperCase()];
+                    if (text && options.every(o => o) && correct !== undefined) {
+                        STATE.questions.push({ text, options, correct });
+                        imported++;
+                    }
+                }
+            });
+            if (imported > 0) {
+                saveAllQuestions();
+                refreshQuestionList();
+                $('#q-count-display').textContent = STATE.questions.length;
+                $('#batch-import-text').value = '';
+                $('#status-message').textContent = '✅ 成功导入 ' + imported + ' 道题目！';
+            } else { alert('未能解析任何有效题目，请检查格式。'); }
+        }
+
+        function deleteQuestion(index) {
+            if (confirm('确定删除第' + (index + 1) + '题吗？')) { STATE.questions.splice(index, 1);
+                saveAllQuestions();
+                refreshQuestionList();
+                $('#q-count-display').textContent = STATE.questions.length; }
+        }
+
+        function clearAllQuestions() {
+            if (confirm('确定清空全部题目吗？')) { STATE.questions = [];
+                saveAllQuestions();
+                refreshQuestionList();
+                $('#q-count-display').textContent = 0; }
+        }
+
+        function saveQuestionsToStorage() { saveAllQuestions();
+            alert('题库已保存！共' + STATE.questions.length + '道题目。'); }
+
+        function loadSampleQuestions() {
+            if (confirm('将用示例题库替换当前题库，确定吗？')) { STATE.questions = getSampleQuestions();
+                saveAllQuestions();
+                refreshQuestionList();
+                $('#q-count-display').textContent = STATE.questions.length;
+                $('#status-message').textContent = '✅ 示例题库已加载（10道基础题）'; }
+        }
+
+        // ==================== 辅助功能 ====================
+        function toggleSound() {
+            STATE.soundEnabled = !STATE.soundEnabled;
+            $('#sound-btn').textContent = STATE.soundEnabled ? '🔊 音效' : '🔇 静音';
+            if (STATE.soundEnabled) playTone(440, 0.1, 'triangle', 0.05);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(() => { alert(
+                    '全屏失败，请检查浏览器设置。'); }); } else { document.exitFullscreen(); }
+        }
+
+        document.addEventListener('click', function(e) {
+            if (e.target.id === 'question-manager-modal') closeQuestionManager();
+            if (e.target.id === 'settings-modal') closeSettings();
+        });
+
+        // ==================== 键盘快捷键 ====================
+        document.addEventListener('keydown', function(e) {
+            if (!STATE.isGameActive || STATE.isPaused) return;
+            const key = e.key.toLowerCase();
+            // 抢答阶段
+            if (STATE.phase === 'buzzer') {
+                if (key === 'q') { e.preventDefault();
+                    buzzerPressed('red'); }
+                if (key === 'p') { e.preventDefault();
+                    buzzerPressed('blue'); }
+            }
+            // 答题阶段
+            if (STATE.phase === 'answering' && STATE.buzzerWinner) {
+                if (key === '1' || key === 'a') { e.preventDefault();
+                    submitAnswer(0); }
+                if (key === '2' || key === 'b') { e.preventDefault();
+                    submitAnswer(1); }
+                if (key === '3' || key === 'c') { e.preventDefault();
+                    submitAnswer(2); }
+                if (key === '4' || key === 'd') { e.preventDefault();
+                    submitAnswer(3); }
+            }
+            // 暂停快捷键
+            if (key === ' ') { e.preventDefault();
+                pauseGame(); }
+        });
+
+        // ==================== 初始化 ====================
+        function init() {
+            loadAllQuestions();
+            STATE.redName = loadFromStorage('redName', '红队·八路军');
+            STATE.blueName = loadFromStorage('blueName', '蓝队·八路军');
+            STATE.enemyCount = loadFromStorage('enemyCount', 5);
+            STATE.timeLimit = loadFromStorage('timeLimit', 20);
+            STATE.questionMode = loadFromStorage('questionMode', 'random');
+            updateScoreDisplay();
+            buildBattlefield();
+            updateTimerDisplay();
+            setBuzzerButtonsEnabled(false);
+            enableOptionButtons(false);
+            $('#q-count-display').textContent = STATE.questions.length;
+            $('#timer-display').textContent = STATE.timeLimit > 0 ? '⏱ ' + STATE.timeLimit : '⏱ ∞';
+            const startBtn = document.createElement('button');
+            startBtn.id = 'start-game-btn';
+            startBtn.textContent = '⚔️ 开始抢答对战！';
+            startBtn.style.cssText = `
+            display:block;margin:8px auto;padding:14px 36px;font-size:1.3rem;font-weight:900;
+            background:linear-gradient(180deg,#f44336,#c62828);color:#fff;border:3px solid #ffc107;
+            border-radius:30px;cursor:pointer;letter-spacing:0.06em;font-family:var(--font-title);
+            animation:pulseBtn 1.5s infinite;box-shadow:0 6px 20px rgba(0,0,0,0.4);transition:all 0.3s;
+          `;
+            startBtn.onclick = startGame;
+            startBtn.onmouseenter = function() { this.style.transform = 'translateY(-3px)';
+                this.style.boxShadow = '0 10px 30px rgba(0,0,0,0.5)'; };
+            startBtn.onmouseleave = function() { this.style.transform = 'translateY(0)';
+                this.style.boxShadow = '0 6px 20px rgba(0,0,0,0.4)'; };
+            $('#question-zone').appendChild(startBtn);
+            console.log('✅ 《保家卫国·数学大作战》抢答版初始化完成！');
+            console.log('🎯 抢答模式：题目出现→两队抢答→抢到者答题');
+            console.log('⌨ 快捷键：Q=红队抢答 P=蓝队抢答 | 1/2/3/4=选择答案');
+        }
+        init();
+    </script>
+</body>
+</html>
